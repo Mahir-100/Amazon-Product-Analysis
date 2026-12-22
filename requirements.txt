@@ -1,0 +1,6 @@
+pandas
+s3fs
+matplotlib
+seaborn
+nltk
+jupyterlab

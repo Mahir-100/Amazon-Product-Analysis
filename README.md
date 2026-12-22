@@ -1,86 +1,44 @@
-📊 Amazon Product Performance Analysis: Pricing Strategy & Customer Satisfaction
+# Amazon Product Performance Analysis
 
-Project Overview
-This project delivers a complete, end-to-end data analysis solution focused on optimizing Amazon's product strategy. The objective was to analyze the relationship between discount pricing, revenue generation, and customer satisfaction across various product categories.
+A look at how price, discount and customer rating relate across 1,465 Amazon product listings, and which products might need a quality check.
 
-The pipeline spans raw data ingestion, advanced SQL feature engineering for segmentation, rigorous data cleaning (to resolve real-world parsing errors), and the creation of an interactive business dashboard using Tableau.
+**Tools:** SQL (SQLite), Python (Pandas, Seaborn, NLTK), AWS S3, Tableau
 
+## Findings
 
-📈 Key Business Findings (Actionable Insights)
-The final dashboard provides clear direction for inventory management and sales strategy, focusing on four core areas:
+**Ratings barely change with price.** All three price tiers average between 4.07 and 4.10. Mid-range products have the biggest average discount.
 
-Q1 Revenue Drivers
+| Price tier | Listings | Average rating | Average discount |
+|---|---|---|---|
+| Premium (₹2,000 and over) | 600 | 4.09 | 45.3% |
+| Mid-range (₹500 to ₹1,999) | 647 | 4.10 | 52.4% |
+| Budget (under ₹500) | 218 | 4.07 | 40.4% |
 
-Electronics and Home & Kitchen are the largest revenue contributors, yet Computers & Accessories exhibits the highest average customer rating (Avg. 4.15).
+![Rating against price for the three largest categories](images/price_vs_rating.png)
 
-Protect the strong brand equity in Computers & Accessories; avoid deep, indiscriminate discounting to maximize profit margin.
+**Computers & Accessories has the highest average rating of the three main categories**, at 4.15. Electronics averages 4.08 and Home & Kitchen 4.03.
 
-Q2 Pricing Strategy
+**30 products are rated below 3.5 and discounted by 50% or more.** 14 are in Home & Kitchen, 11 in Electronics and 5 in Computers & Accessories. I would check these first for quality problems.
 
-The '1. Premium (₹2000+)' price tier maintains the highest customer satisfaction (Avg. 4.09), despite receiving the highest average discount (~48%).
+## Data
 
-Confirm that the 48% discount is necessary; high satisfaction suggests the product quality supports a higher price point or a lower discount.
+A public dataset of Amazon India listings, with prices in rupees. The 1,465 rows cover 1,351 unique products. There are no sales figures, so this project can't say anything about revenue. The number of ratings is only a rough sign of popularity.
 
-Q3 Top Performers
+## Method
 
-The top 10 products, driven by high rating counts, are primarily long-life accessories (e.g., cables and batteries).
+1. Loaded the raw CSV into SQLite, and separately from AWS S3 into Pandas.
+2. Converted prices, discounts and rating counts from text (such as "₹1,099") to numbers.
+3. Used SQL to group products by category and price tier, and to find low-rated, heavily discounted products.
+4. Charted prices, discounts and ratings in Python, and scored review sentiment with VADER.
+5. Built a Tableau dashboard from the SQL results.
 
-Use the features of top-performing products (e.g., durability, warranty) as a benchmark for developing new products in lower-tier categories.
+My first version of the SQL compared prices while they were still text, which put every product in the Premium tier. The queries now use a cleaned view, and the figures above are the corrected ones. The Tableau workbook still needs refreshing with the new files.
 
-Q4 Problem Stock
+## Files
 
-Identified several low-rated products (Rating < 3.5) with high discount rates (>70%), predominantly in the Home & Kitchen category.
+- [`sql/`](sql): queries and the SQLite database
+- [`notebook/`](notebook): Python analysis
+- [`data/`](data): raw data and the four query results
+- [`tableau/`](tableau): Tableau workbook
 
-Initiate an immediate SKU review for identified problem stock; consider liquidation or discontinuation to reduce inventory carrying costs and protect brand perception.
-
-
-🛠️ Technical Methodology & Stack
-This analysis demonstrates expertise in data preparation and visualization using industry-standard tools.
-
-
-Data Cleaning
-
-Tableau (Data Interpreter/Manual Cleaning)
-
-Successfully resolved complex real-world CSV parsing errors caused by internal commas within quoted string fields (Product Names).
-
-Data Wrangling
-
-SQL (SQLite)
-
-Employed string manipulation functions (SUBSTR, INSTR) to extract meaningful, top-level product categories from a nested hierarchy.
-
-Feature Engineering
-
-SQL CASE WHEN
-
-Created a business-critical Price_Tier dimension (Premium, Mid-Range, Budget) for segmentation and strategic analysis.
-
-Visualization
-
-Tableau Desktop/Public
-
-Developed a professional, four-panel dashboard featuring a Dual Axis Combo Chart (Revenue vs. Rating) and Action Filters to enable cross-sheet interactivity.
-
-
-📂 Repository Contents
-The repository is organized into three logical directories mirroring the analysis workflow:
-
-
-/data/
-
-amazon.csv, Q1-Q4 CSV files
-
-Contains the raw source data and the four derived, cleaned, and aggregated CSV files used for the final Tableau connection.
-
-/code/
-
-data_wrangling_queries.sql
-
-The complete SQL script used to perform all aggregations and feature engineering (e.g., creating Price_Tier and Top_Category).
-
-/tableau/
-
-Amazon Product Performance Analysis.twbx
-
-The final Tableau Packaged Workbook. This format is self-contained and allows for immediate viewing and editing without requiring external data connection.
+The notebook reads from my own S3 bucket. To run it yourself, point `s3_path` at `data/amazon.csv` instead.
