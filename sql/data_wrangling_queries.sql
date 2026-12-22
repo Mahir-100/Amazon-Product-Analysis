@@ -11,7 +11,7 @@ SELECT
     CAST(REPLACE(REPLACE(discounted_price, '₹', ''), ',', '') AS REAL) AS discounted_price,
     CAST(REPLACE(REPLACE(actual_price, '₹', ''), ',', '') AS REAL) AS actual_price,
     CAST(REPLACE(discount_percentage, '%', '') AS REAL) AS discount_percentage,
-    rating,
+    CAST(NULLIF(rating, '|') AS REAL) AS rating,  -- one listing has '|' instead of a rating
     CAST(REPLACE(rating_count, ',', '') AS INTEGER) AS rating_count
 FROM products_reviews;
 
@@ -49,9 +49,8 @@ ORDER BY rating_count DESC
 LIMIT 10;
 
 -- Q4: Low-rated products sold at a discount of 50% or more
-SELECT product_name, top_category AS Top_Category, rating, rating_count, discount_percentage, actual_price
+SELECT DISTINCT product_name, top_category AS Top_Category, rating, rating_count, discount_percentage, actual_price
 FROM products_clean
 WHERE rating < 3.5
   AND discount_percentage >= 50
-ORDER BY rating ASC, discount_percentage DESC
-LIMIT 15;
+ORDER BY rating ASC, discount_percentage DESC;
