@@ -32,8 +32,7 @@ A public dataset of Amazon India listings, with prices in rupees. The 1,465 rows
 4. Charted prices, discounts and ratings in Python, and scored review sentiment with VADER.
 5. Built a Tableau dashboard from the SQL results.
 
-My first version of the SQL compared prices while they were still text, which put every product in the Premium tier. The queries now use a cleaned view, and the figures above are the corrected ones. The Tableau workbook still needs refreshing with the new files.
-
+My first version of the SQL compared prices while they were still text, which put every product in the Premium tier. The queries now use a cleaned view, and the figures above are the corrected ones.
 ## Files
 
 - [`sql/`](sql): queries and the SQLite database
